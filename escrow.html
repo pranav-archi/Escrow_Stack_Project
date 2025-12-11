@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Stock Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 20px;
+      width: 600px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .stock-list {
+      margin-top: 20px;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      background: #eef3f7;
+      margin-bottom: 8px;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 6px 10px;
+      border: none;
+      background: #007bff;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Simple Stock Dashboard</h2>
+
+    <label>Enter Email:</label>
+    <input type="email" id="email" placeholder="example@mail.com" style="width:100%; padding:8px; margin-top:5px; border-radius:5px; border:1px solid #ccc;">
+    <button style="margin-top:10px; width:100%;" onclick="signIn()">Sign In</button>
+
+    <h3>Available Stocks</h3>
+    <div class="stock-list" id="stockList"></div>
+
+    <h3>Your Subscriptions</h3>
+    <div class="stock-list" id="subsList">No subscriptions yet.</div>
+  </div>
+
+<script>
+  const stocks = ["GOOG", "TSLA", "AMZN", "META", "NVDA"];
+  let currentUser = null;
+
+  function signIn() {
+    const email = document.getElementById("email").value;
+    if (!email) return alert("Enter a valid email");
+    currentUser = email;
+    renderStocks();
+    renderSubscriptions();
+  }
+
+  function getSubs() {
+    if (!currentUser) return [];
+    return JSON.parse(localStorage.getItem("subs_" + currentUser) || "[]");
+  }
+
+  function saveSubs(list) {
+    localStorage.setItem("subs_" + currentUser, JSON.stringify(list));
+  }
+
+  function toggleSub(ticker) {
+    let subs = getSubs();
+    if (subs.includes(ticker)) subs = subs.filter(s => s !== ticker);
+    else subs.push(ticker);
+    saveSubs(subs);
+    renderStocks();
+    renderSubscriptions();
+  }
+
+  function renderStocks() {
+    const box = document.getElementById("stockList");
+    box.innerHTML = "";
+
+    stocks.forEach(t => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <span>${t}</span>
+        <button onclick="toggleSub('${t}')">Subscribe</button>
+      `;
+      box.appendChild(div);
+    });
+  }
+
+  function renderSubscriptions() {
+    const box = document.getElementById("subsList");
+    const subs = getSubs();
+
+    if (subs.length === 0) {
+      box.innerHTML = "No subscriptions yet.";
+      return;
+    }
+
+    box.innerHTML = "";
+
+    subs.forEach(t => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <span>${t}</span>
+        <button onclick="toggleSub('${t}')">Unsubscribe</button>
+      `;
+      box.appendChild(div);
+    });
+  }
+</script>
+</body>
+</html>
